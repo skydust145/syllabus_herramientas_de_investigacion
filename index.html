@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Herramientas de Investigación para el Médico en Formación</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Using Phosphor Icons for a formal, scientific look instead of emojis -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Slate 50 */
+            color: #0f172a; /* Slate 900 */
+        }
+
+        /* Custom Scrollbar for inner elements */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+        }
+
+        /* Accordion Transitions */
+        .accordion-content {
+            transition: max-height 0.3s ease-out, opacity 0.3s ease-out, padding 0.3s ease;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .accordion-content.expanded {
+            max-height: 500px; /* Arbitrary large number for CSS transition */
+            opacity: 1;
+        }
+
+        .flip-card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+    <!-- Encabezado / Hero Section (Macro Nivel 1) -->
+    <header class="bg-slate-900 border-b-4 border-cyan-600 text-white pt-16 pb-12 px-6 shadow-md relative overflow-hidden">
+        <!-- Abstract background pattern -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#06b6d4 1px, transparent 1px); background-size: 24px 24px;"></div>
+        
+        <div class="max-w-6xl mx-auto relative z-10">
+            <div class="flex items-center gap-2 text-cyan-400 font-semibold tracking-widest uppercase text-xs mb-4">
+                <i class="ph ph-buildings text-lg"></i>
+                <span>COMITÉ INVESTIGACIÓN ACEM UNAB</span>
+            </div>
+            
+            <h1 class="text-3xl md:text-5xl font-bold mb-3 leading-tight tracking-tight">
+                Herramientas de investigación <br>
+                <span class="text-cyan-400 font-light">para el médico en formación</span>
+            </h1>
+            <p class="text-slate-400 text-lg mb-8 font-medium">Programa de Asignatura: Metodología de la Investigación Clínica</p>
+            
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-lg p-4 flex items-center gap-4">
+                    <div class="bg-slate-700 p-2 rounded text-cyan-400"><i class="ph ph-clock text-2xl"></i></div>
+                    <div>
+                        <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Carga Horaria</p>
+                        <p class="font-semibold">22 Horas Cronológicas</p>
+                    </div>
+                </div>
+                <div class="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-lg p-4 flex items-center gap-4">
+                    <div class="bg-slate-700 p-2 rounded text-cyan-400"><i class="ph ph-laptop text-2xl"></i></div>
+                    <div>
+                        <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Modalidad</p>
+                        <p class="font-semibold">E-Learning (Asincrónico)</p>
+                    </div>
+                </div>
+                <div class="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-lg p-4 flex items-center gap-4">
+                    <div class="bg-slate-700 p-2 rounded text-cyan-400"><i class="ph ph-check-circle text-2xl"></i></div>
+                    <div>
+                        <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Aprobación</p>
+                        <p class="font-semibold">Nota ≥ 4.0 (Exig. 60%)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-6xl mx-auto px-6 py-12 space-y-12 w-full">
+
+        <!-- Sección: Descripción y Objetivos (Macro a Micro mediante colapso) -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- Descripción Panel -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-slate-50 border-b border-slate-200 p-4 flex items-center gap-3">
+                    <i class="ph ph-info text-cyan-700 text-xl"></i>
+                    <h2 class="font-bold text-slate-800">Descripción del Curso</h2>
+                </div>
+                <div class="p-6 text-sm text-slate-600 leading-relaxed">
+                    <p class="mb-4">El curso de Metodología de la Investigación Clínica está orientado a entregar a los estudiantes las herramientas fundamentales para comprender, diseñar y ejecutar proyectos de investigación en el ámbito de la salud.</p>
+                    
+                    <!-- Micro Info (Expandable) -->
+                    <div id="desc-content" class="accordion-content">
+                        <p class="pb-4">A través de la revisión del método científico, el curso aborda la dualidad de los enfoques cuantitativos y cualitativos, destacando su complementariedad en el estudio de las ciencias biomédicas y sociales.</p>
+                        <p class="pb-4">Se enfatiza la búsqueda de información basada en la evidencia (MBE), la correcta formulación de preguntas de investigación, la aplicación rigurosa de diseños epidemiológicos (descriptivos y analíticos), y el uso de la bioestadística para la toma de decisiones clínicas.</p>
+                        <p>Asimismo, el curso posee un fuerte componente ético, asegurando que toda investigación respete la dignidad y los derechos humanos de los participantes.</p>
+                    </div>
+                    <button onclick="toggleAccordion('desc-content', this)" class="text-cyan-700 font-semibold text-xs flex items-center gap-1 hover:text-cyan-800 transition">
+                        <span>Leer más detallado</span> <i class="ph ph-caret-down"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Objetivo Panel -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-slate-50 border-b border-slate-200 p-4 flex items-center gap-3">
+                    <i class="ph ph-target text-cyan-700 text-xl"></i>
+                    <h2 class="font-bold text-slate-800">Objetivo</h2>
+                </div>
+                <div class="p-6 flex-grow flex flex-col justify-between">
+                    <p class="text-sm font-medium text-slate-800 bg-slate-100 p-4 rounded-lg border border-slate-200 mb-4">
+                        Diseñar un protocolo de investigación estructurado, mediante la aplicación de metodologías y herramientas bioestadísticas, permitiendo al estudiante generar propuestas clínicas basadas en evidencia bajo estándares bioéticos.
+                    </p>
+                    
+                    <!-- Micro Info: Objetivos Específicos -->
+                    <div id="obj-content" class="accordion-content">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Desglose Específico</h4>
+                        <ul class="space-y-2 text-sm text-slate-600 list-none">
+                            <li class="flex gap-2 items-start"><i class="ph ph-caret-right text-cyan-600 mt-1"></i> <span>Formular preguntas de investigación (factibilidad, novedad, relevancia).</span></li>
+                            <li class="flex gap-2 items-start"><i class="ph ph-caret-right text-cyan-600 mt-1"></i> <span>Diferenciar diseños epidemiológicos y cualitativos.</span></li>
+                            <li class="flex gap-2 items-start"><i class="ph ph-caret-right text-cyan-600 mt-1"></i> <span>Construir instrumentos de recolección y operacionalizar variables.</span></li>
+                            <li class="flex gap-2 items-start"><i class="ph ph-caret-right text-cyan-600 mt-1"></i> <span>Interpretar estadísticos y pruebas de inferencia (SPSS, Excel).</span></li>
+                            <li class="flex gap-2 items-start"><i class="ph ph-caret-right text-cyan-600 mt-1"></i> <span>Aplicar normativas de citación (Vancouver) y probidad científica.</span></li>
+                        </ul>
+                        <div class="h-4"></div>
+                    </div>
+                    <button onclick="toggleAccordion('obj-content', this)" class="text-cyan-700 font-semibold text-xs flex items-center gap-1 hover:text-cyan-800 transition self-start mt-auto">
+                        <span>Ver Objetivos Específicos</span> <i class="ph ph-caret-down"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección: Competencias (Tarjetas interactivas Flip) -->
+        <section>
+            <div class="flex items-center gap-3 mb-6 border-b border-slate-200 pb-2">
+                <i class="ph ph-brain text-slate-800 text-2xl"></i>
+                <h2 class="text-2xl font-bold text-slate-800">Competencias Transversales</h2>
+            </div>
+            <p class="text-sm text-slate-500 mb-6">Pase el cursor sobre cada competencia para ver su aplicación practica.</p>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card 1 -->
+                <div class="flip-card h-48 w-full cursor-pointer perspective-1000 group">
+                    <div class="flip-card-inner relative w-full h-full text-center">
+                        <!-- Front (Macro) -->
+                        <div class="flip-card-front absolute w-full h-full bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col items-center justify-center p-6">
+                            <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center text-cyan-700 text-2xl mb-4 group-hover:bg-cyan-50 transition-colors">
+                                <i class="ph ph-lightbulb"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-800">Pensamiento Crítico</h3>
+                        </div>
+                        <!-- Back (Micro) -->
+                        <div class="flip-card-back absolute w-full h-full bg-slate-800 text-white rounded-xl shadow-lg border border-slate-700 p-6 flex flex-col items-center justify-center">
+                            <p class="text-sm leading-snug">Capacidad para realizar análisis de literatura y determinar validez interna y externa de artículos médicos (Estructura IMRAD).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="flip-card h-48 w-full cursor-pointer perspective-1000 group">
+                    <div class="flip-card-inner relative w-full h-full text-center">
+                        <div class="flip-card-front absolute w-full h-full bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col items-center justify-center p-6">
+                            <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center text-cyan-700 text-2xl mb-4 group-hover:bg-cyan-50 transition-colors">
+                                <i class="ph ph-scales"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-800">Razonamiento Ético</h3>
+                        </div>
+                        <div class="flip-card-back absolute w-full h-full bg-slate-800 text-white rounded-xl shadow-lg border border-slate-700 p-6 flex flex-col items-center justify-center">
+                            <p class="text-sm leading-snug">Integración de principios bioéticos clásicos (Helsinki, CIOMS) y probidad en el uso de IA y Ciencia Abierta.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="flip-card h-48 w-full cursor-pointer perspective-1000 group">
+                    <div class="flip-card-inner relative w-full h-full text-center">
+                        <div class="flip-card-front absolute w-full h-full bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col items-center justify-center p-6">
+                            <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center text-cyan-700 text-2xl mb-4 group-hover:bg-cyan-50 transition-colors">
+                                <i class="ph ph-database"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-800">Alfabetización Informacional</h3>
+                        </div>
+                        <div class="flip-card-back absolute w-full h-full bg-slate-800 text-white rounded-xl shadow-lg border border-slate-700 p-6 flex flex-col items-center justify-center">
+                            <p class="text-sm leading-snug">Búsquedas en PubMed/Cochrane y gestión eficiente de referencias con software (Zotero, Mendeley).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="flip-card h-48 w-full cursor-pointer perspective-1000 group">
+                    <div class="flip-card-inner relative w-full h-full text-center">
+                        <div class="flip-card-front absolute w-full h-full bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col items-center justify-center p-6">
+                            <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center text-cyan-700 text-2xl mb-4 group-hover:bg-cyan-50 transition-colors">
+                                <i class="ph ph-chart-line-up"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-800">Resolución Clínica</h3>
+                        </div>
+                        <div class="flip-card-back absolute w-full h-full bg-slate-800 text-white rounded-xl shadow-lg border border-slate-700 p-6 flex flex-col items-center justify-center">
+                            <p class="text-sm leading-snug">Formular hipótesis y testearlas utilizando estadística inferencial (p < 0.05, Intervalos de Confianza).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección: Ruta Académica (Macro a Micro mediante acordeones de unidades) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <div class="lg:col-span-7">
+                <div class="flex items-center gap-3 mb-6 border-b border-slate-200 pb-2">
+                    <i class="ph ph-books text-slate-800 text-2xl"></i>
+                    <h2 class="text-2xl font-bold text-slate-800">Programación de Contenidos</h2>
+                </div>
+                <p class="text-sm text-slate-500 mb-6">Seleccione una unidad (Macro) para desplegar el desglose temático completo (Micro).</p>
+
+                <div class="space-y-3">
+                    <!-- Unidad 1 -->
+                    <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+                        <button onclick="toggleUnit('unit1', this)" class="w-full text-left p-4 bg-slate-50 hover:bg-slate-100 transition flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-slate-800 text-white w-6 h-6 rounded flex items-center justify-center text-xs font-bold">1</span>
+                                <h3 class="font-bold text-slate-800 text-sm md:text-base">El Método Científico y Evidencia (3h)</h3>
+                            </div>
+                            <i class="ph ph-caret-down text-slate-400 transition-transform duration-300"></i>
+                        </button>
+                        <div id="unit1" class="accordion-content bg-white">
+                            <ul class="p-4 space-y-2 text-sm text-slate-600 list-disc list-inside bg-slate-50/50 border-t border-slate-100">
+                                <li>Evolución de la ciencia y Medicina Basada en la Evidencia (MBE).</li>
+                                <li>Motores avanzados (PubMed, Cochrane), operadores booleanos.</li>
+                                <li class="font-medium text-cyan-800">Taller Práctico: Gestores de Referencias y Norma Vancouver.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Unidad 2 -->
+                    <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+                        <button onclick="toggleUnit('unit2', this)" class="w-full text-left p-4 bg-slate-50 hover:bg-slate-100 transition flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-slate-800 text-white w-6 h-6 rounded flex items-center justify-center text-xs font-bold">2</span>
+                                <h3 class="font-bold text-slate-800 text-sm md:text-base">Planteamiento, Variables e Hipótesis (3h)</h3>
+                            </div>
+                            <i class="ph ph-caret-down text-slate-400 transition-transform duration-300"></i>
+                        </button>
+                        <div id="unit2" class="accordion-content bg-white">
+                            <ul class="p-4 space-y-2 text-sm text-slate-600 list-disc list-inside bg-slate-50/50 border-t border-slate-100">
+                                <li>Construcción de pregunta (formato PICO) y formulación de objetivos.</li>
+                                <li>Marco teórico y estado del arte.</li>
+                                <li>Clasificación y operacionalización de variables y escalas de medición.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Unidad 3 -->
+                    <div class="bg-white border border-cyan-300 rounded-lg shadow-sm overflow-hidden relative">
+                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-cyan-500"></div>
+                        <button onclick="toggleUnit('unit3', this)" class="w-full text-left p-4 bg-cyan-50 hover:bg-cyan-100 transition flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-cyan-600 text-white w-6 h-6 rounded flex items-center justify-center text-xs font-bold">3</span>
+                                <div>
+                                    <h3 class="font-bold text-cyan-900 text-sm md:text-base">Diseños de Investigación (5h)</h3>
+                                    <span class="text-[10px] uppercase font-bold text-cyan-600">Módulo Troncal Crítico</span>
+                                </div>
+                            </div>
+                            <i class="ph ph-caret-down text-cyan-600 transition-transform duration-300"></i>
+                        </button>
+                        <div id="unit3" class="accordion-content bg-white">
+                            <ul class="p-4 space-y-2 text-sm text-slate-600 list-disc list-inside bg-cyan-50/30 border-t border-cyan-100">
+                                <li><strong>Cuantitativo:</strong> Observacionales (Casos y Controles, Cohortes) vs Experimentales.</li>
+                                <li>Cálculos de asociación: Odds Ratio (OR), Riesgo Relativo (RR).</li>
+                                <li><strong>Cualitativo:</strong> Etnografía, Fenomenología, Teoría Fundamentada.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Unidad 4 -->
+                    <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+                        <button onclick="toggleUnit('unit4', this)" class="w-full text-left p-4 bg-slate-50 hover:bg-slate-100 transition flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-slate-800 text-white w-6 h-6 rounded flex items-center justify-center text-xs font-bold">4</span>
+                                <h3 class="font-bold text-slate-800 text-sm md:text-base">Población, Muestra y Recolección (4h)</h3>
+                            </div>
+                            <i class="ph ph-caret-down text-slate-400 transition-transform duration-300"></i>
+                        </button>
+                        <div id="unit4" class="accordion-content bg-white">
+                            <ul class="p-4 space-y-2 text-sm text-slate-600 list-disc list-inside bg-slate-50/50 border-t border-slate-100">
+                                <li>Técnicas de muestreo probabilístico y no probabilístico.</li>
+                                <li>Diseño de instrumentos (Cuestionarios, Escalas de Likert).</li>
+                                <li>Validación mediante Juicio de Expertos (Índice Kappa y Kendall).</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Unidad 5 -->
+                    <div class="bg-white border border-cyan-300 rounded-lg shadow-sm overflow-hidden relative">
+                        <div class="absolute left-0 top-0 bottom-0 w-1 bg-cyan-500"></div>
+                        <button onclick="toggleUnit('unit5', this)" class="w-full text-left p-4 bg-cyan-50 hover:bg-cyan-100 transition flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-cyan-600 text-white w-6 h-6 rounded flex items-center justify-center text-xs font-bold">5</span>
+                                <div>
+                                    <h3 class="font-bold text-cyan-900 text-sm md:text-base">Bioestadística Básica y Análisis (5h)</h3>
+                                    <span class="text-[10px] uppercase font-bold text-cyan-600">Módulo Troncal Crítico</span>
+                                </div>
+                            </div>
+                            <i class="ph ph-caret-down text-cyan-600 transition-transform duration-300"></i>
+                        </button>
+                        <div id="unit5" class="accordion-content bg-white">
+                            <ul class="p-4 space-y-2 text-sm text-slate-600 list-disc list-inside bg-cyan-50/30 border-t border-cyan-100">
+                                <li><strong>Descriptiva:</strong> Medidas de posición, dispersión, asimetría.</li>
+                                <li><strong>Inferencial:</strong> Intervalos de Confianza, Prueba de hipótesis, valor p.</li>
+                                <li class="font-medium text-cyan-800">Taller Práctico: Bases de datos y estadística en IBM-SPSS y Excel.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Unidad 6 -->
+                    <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+                        <button onclick="toggleUnit('unit6', this)" class="w-full text-left p-4 bg-slate-50 hover:bg-slate-100 transition flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <span class="bg-slate-800 text-white w-6 h-6 rounded flex items-center justify-center text-xs font-bold">6</span>
+                                <h3 class="font-bold text-slate-800 text-sm md:text-base">Ética de la Investigación Científica (2h)</h3>
+                            </div>
+                            <i class="ph ph-caret-down text-slate-400 transition-transform duration-300"></i>
+                        </button>
+                        <div id="unit6" class="accordion-content bg-white">
+                            <ul class="p-4 space-y-2 text-sm text-slate-600 list-disc list-inside bg-slate-50/50 border-t border-slate-100">
+                                <li>Fundamentos bioéticos y Consentimiento Informado.</li>
+                                <li>Pautas CIOMS, probidad académica y prevención de plagio.</li>
+                                <li>Nuevos paradigmas: Ciencia Abierta y uso ético de IA.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analítica: Gráfico de horas -->
+            <div class="lg:col-span-5">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 sticky top-6">
+                    <h3 class="text-sm font-bold text-slate-800 uppercase tracking-widest text-center mb-6">Distribución Horaria (Macro)</h3>
+                    <div class="chart-container">
+                        <canvas id="hoursChart"></canvas>
+                    </div>
+                    <p class="text-xs text-center text-slate-500 mt-6 px-4">
+                        El gráfico evidencia la concentración de la carga cognitiva en las Unidades III y V, núcleo duro estadístico y metodológico de la formación clínica.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección: Metodología y Evaluación -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-slate-200">
+            
+            <div>
+                <div class="flex items-center gap-3 mb-6">
+                    <i class="ph ph-chalkboard-teacher text-slate-800 text-2xl"></i>
+                    <h2 class="text-2xl font-bold text-slate-800">Modelo Didáctico</h2>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex gap-4 p-4 rounded-lg bg-white border border-slate-200 shadow-sm">
+                        <div class="w-10 h-10 bg-slate-100 rounded flex items-center justify-center text-slate-600 text-xl flex-shrink-0"><i class="ph ph-video"></i></div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm">Cápsulas Interactivas</h4>
+                            <p class="text-xs text-slate-600 mt-1">Video-clases magistrales asincrónicas con análisis de casos clínicos.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 p-4 rounded-lg bg-white border border-slate-200 shadow-sm">
+                        <div class="w-10 h-10 bg-slate-100 rounded flex items-center justify-center text-slate-600 text-xl flex-shrink-0"><i class="ph ph-mouse"></i></div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm">Laboratorios Virtuales</h4>
+                            <p class="text-xs text-slate-600 mt-1">Screencasts guiados paso a paso para bases de datos, SPSS y Excel.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 p-4 rounded-lg bg-cyan-50 border border-cyan-200 shadow-sm">
+                        <div class="w-10 h-10 bg-cyan-100 rounded flex items-center justify-center text-cyan-700 text-xl flex-shrink-0"><i class="ph ph-file-text"></i></div>
+                        <div>
+                            <h4 class="font-bold text-cyan-900 text-sm">Aprendizaje Basado en Proyectos (ABP)</h4>
+                            <p class="text-xs text-cyan-800 mt-1">Diseño progresivo asincrónico del "esqueleto" de un protocolo propio.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex items-center gap-3 mb-6">
+                    <i class="ph ph-chart-bar text-slate-800 text-2xl"></i>
+                    <h2 class="text-2xl font-bold text-slate-800">Ponderación Evaluativa</h2>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 h-[280px]">
+                    <canvas id="evalChart"></canvas>
+                </div>
+                <div class="mt-4 p-3 bg-slate-100 rounded border border-slate-200 text-xs text-slate-600 flex items-center gap-2">
+                    <i class="ph ph-warning-circle text-slate-800 text-lg"></i>
+                    <span><strong>Requisito Crítico:</strong> Cumplimiento del 100% de las entregas prácticas en el aula virtual.</span>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <footer class="bg-slate-900 border-t border-slate-800 text-slate-400 py-8 text-center text-xs">
+        <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center">
+            <p>Documento Curricular Estructurado • Enfoque Macro a Micro</p>
+            <div class="flex items-center gap-2 mt-4 md:mt-0">
+                <i class="ph ph-shield-check"></i>
+                <span>Estándar Universitario de Ciencias de la Salud</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // JS Logic for Accordions (Macro to Micro)
+        function toggleAccordion(id, btn) {
+            const content = document.getElementById(id);
+            const icon = btn.querySelector('i');
+            const textSpan = btn.querySelector('span');
+
+            if (content.classList.contains('expanded')) {
+                content.classList.remove('expanded');
+                content.style.paddingTop = '0';
+                icon.classList.remove('ph-caret-up');
+                icon.classList.add('ph-caret-down');
+                if(textSpan) textSpan.innerText = textSpan.innerText.replace('Ocultar', 'Ver').replace('Menos', 'más');
+            } else {
+                content.classList.add('expanded');
+                content.style.paddingTop = '1rem';
+                icon.classList.remove('ph-caret-down');
+                icon.classList.add('ph-caret-up');
+                if(textSpan) textSpan.innerText = textSpan.innerText.replace('Ver', 'Ocultar').replace('más', 'Menos');
+            }
+        }
+
+        // JS Logic for Unit Accordions
+        function toggleUnit(id, btn) {
+            const content = document.getElementById(id);
+            const icon = btn.querySelector('i');
+
+            // Optional: Close all other units before opening this one (Accordion behavior)
+            // document.querySelectorAll('.accordion-content[id^="unit"]').forEach(el => {
+            //     if(el.id !== id) el.classList.remove('expanded');
+            // });
+
+            if (content.classList.contains('expanded')) {
+                content.classList.remove('expanded');
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                content.classList.add('expanded');
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        // Chart.js Configuration
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { font: { family: "'Inter', sans-serif", size: 12 }, color: '#475569' }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                    titleFont: { family: "'Inter', sans-serif" },
+                    bodyFont: { family: "'Inter', sans-serif" },
+                    padding: 10,
+                    cornerRadius: 8
+                }
+            }
+        };
+
+        // Donut Chart: Hours
+        const ctxHours = document.getElementById('hoursChart').getContext('2d');
+        new Chart(ctxHours, {
+            type: 'doughnut',
+            data: {
+                labels: ['U1: Método Científico (3h)', 'U2: Planteamiento (3h)', 'U3: Diseños Clínicos (5h)', 'U4: Población (4h)', 'U5: Bioestadística (5h)', 'U6: Ética (2h)'],
+                datasets: [{
+                    data: [3, 3, 5, 4, 5, 2],
+                    backgroundColor: [
+                        '#e2e8f0', // slate-200
+                        '#cbd5e1', // slate-300
+                        '#06b6d4', // cyan-500 (highlight)
+                        '#94a3b8', // slate-400
+                        '#0891b2', // cyan-600 (highlight)
+                        '#f1f5f9'  // slate-100
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff',
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                ...commonOptions,
+                cutout: '65%',
+                plugins: {
+                    ...commonOptions.plugins,
+                    legend: {
+                        position: 'bottom',
+                        labels: { boxWidth: 12 }
+                    }
+                }
+            }
+        });
+
+        // Horizontal Bar Chart: Evaluation
+        const ctxEval = document.getElementById('evalChart').getContext('2d');
+        new Chart(ctxEval, {
+            type: 'bar',
+            data: {
+                labels: ['Cuestionarios Teóricos', 'Entregables Prácticos', 'Proyecto Final (Protocolo)'],
+                datasets: [{
+                    label: 'Peso en la Nota Final (%)',
+                    data: [35, 25, 40],
+                    backgroundColor: [
+                        '#64748b', // slate-500
+                        '#06b6d4', // cyan-500
+                        '#0f172a'  // slate-900
+                    ],
+                    borderRadius: 4,
+                    barThickness: 24
+                }]
+            },
+            options: {
+                ...commonOptions,
+                indexAxis: 'y',
+                plugins: {
+                    ...commonOptions.plugins,
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 50,
+                        grid: { borderDash: [4, 4], color: '#e2e8f0' },
+                        ticks: {
+                            callback: v => v + '%',
+                            font: { family: "'Inter', sans-serif" },
+                            color: '#64748b'
+                        }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: {
+                            font: { family: "'Inter', sans-serif", weight: '500' },
+                            color: '#1e293b'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
